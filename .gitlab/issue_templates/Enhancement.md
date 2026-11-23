@@ -29,4 +29,4 @@ SPDX-License-Identifier: CC-BY-4.0
 * Developer documentation covers new feature
 * Changelog entry added
 
-/label ~enhancement
+/label ~type::enhancement
