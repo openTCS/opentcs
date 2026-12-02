@@ -1004,6 +1004,11 @@ public class DefaultVehicleController
     synchronized (commAdapter) {
       // If the current drive order is null, just set the vehicle's position.
       if (currentDriveOrder == null) {
+        LOG.warn(
+            "{}: Reported new position {} and we do not have a drive order.",
+            vehicle.getName(),
+            point == null ? "null" : point.getName()
+        );
         notificationService.publishUserNotification(
             new UserNotification(
                 vehicle.getName(),
@@ -1011,11 +1016,6 @@ public class DefaultVehicleController
                     .formatted(point == null ? "null" : point.getName()),
                 UserNotification.Level.IMPORTANT
             )
-        );
-        LOG.warn(
-            "{}: Reported new position {} and we do not have a drive order.",
-            vehicle.getName(),
-            point
         );
         updatePositionWithoutOrder(point);
       }
@@ -1544,5 +1544,43 @@ public class DefaultVehicleController
             UserNotification.Level.IMPORTANT
         )
     );
+
+    if (point == null) {
+      return;
+    }
+
+    if (!mayAllocateNow(Set.of(point))) {
+      notificationService.publishUserNotification(
+          new UserNotification(
+              vehicle.getName(),
+              String.format(
+                  "Position ('%s') unexpectedly reported by vehicle may not be allocated now;"
+                      + " it's probably already allocated by another vehicle.",
+                  point.getName()
+              ),
+              UserNotification.Level.IMPORTANT
+          )
+      );
+      return;
+    }
+
+    try {
+      // Allocate the resources for the vehicle's reported position.
+      scheduler.allocateNow(this, Set.of(point));
+      List<Set<TCSResourceReference<?>>> allocatedResources = new ArrayList<>(
+          vehicleService.fetch(Vehicle.class, vehicle)
+              .orElseThrow()
+              .getAllocatedResources()
+      );
+      allocatedResources.add(Set.of(point.getReference()));
+      vehicleService.updateVehicleAllocatedResources(vehicle, allocatedResources);
+    }
+    catch (ResourceAllocationException ex) {
+      // May never happen. The caller is expected to call mayAllocateNow() first.
+      throw new IllegalArgumentException(
+          "Unable to allocate resources for the vehicle's reported position.",
+          ex
+      );
+    }
   }
 }
