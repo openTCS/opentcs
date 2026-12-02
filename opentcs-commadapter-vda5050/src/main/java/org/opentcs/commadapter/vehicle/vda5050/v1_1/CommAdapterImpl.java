@@ -703,12 +703,17 @@ public class CommAdapterImpl
 
     if (configuration.onOpModeChangeDoWithdrawOrder()
         .getOrDefault(mapToConfigOperatingMode(state.getOperatingMode()), Boolean.FALSE)) {
+      LOG.info(
+          "{}: Requesting transport order withdrawal due to op mode change to {}...",
+          getName(),
+          state.getOperatingMode()
+      );
       getProcessModel().transportOrderWithdrawalRequested(true);
     }
 
     if (configuration.onOpModeChangeDoResetPosition()
         .getOrDefault(mapToConfigOperatingMode(state.getOperatingMode()), Boolean.FALSE)) {
-      LOG.debug(
+      LOG.info(
           "{}: Resetting last known vehicle position due to op mode change to {}...",
           getName(),
           state.getOperatingMode()
@@ -724,6 +729,12 @@ public class CommAdapterImpl
         .toIntegrationLevel()
         .ifPresent((integrationLevel) -> {
           getExecutor().execute(() -> {
+            LOG.info(
+                "{}: Requesting integration level update to {} due to op mode change to {}...",
+                getName(),
+                integrationLevel,
+                state.getOperatingMode()
+            );
             getProcessModel().integrationLevelChangeRequested(integrationLevel);
           });
         });
