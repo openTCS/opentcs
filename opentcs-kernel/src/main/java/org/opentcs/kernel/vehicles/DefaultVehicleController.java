@@ -973,6 +973,10 @@ public class DefaultVehicleController
   ) {
     Vehicle currVehicle = vehicleService.fetch(Vehicle.class, vehicle).orElseThrow();
 
+    if (Objects.equals(toPointName(currVehicle.getCurrentPosition()), position)) {
+      return;
+    }
+
     boolean acceptPosition = switch (currVehicle.getIntegrationLevel()) {
       case TO_BE_RESPECTED, TO_BE_UTILIZED, TO_BE_NOTICED -> true;
       // Null position values reflect resetting the position and are always accepted.
@@ -1438,13 +1442,8 @@ public class DefaultVehicleController
     return point == null ? null : point.getReference();
   }
 
-  private static TCSObjectReference<Point> extractNextPosition(MovementCommand nextCommand) {
-    if (nextCommand == null) {
-      return null;
-    }
-    else {
-      return nextCommand.getStep().getDestinationPoint().getReference();
-    }
+  private static String toPointName(TCSObjectReference<Point> point) {
+    return point == null ? null : point.getName();
   }
 
   private static List<Set<TCSResourceReference<?>>> toListOfResourceSets(

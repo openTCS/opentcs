@@ -28,6 +28,7 @@ This change log lists the most relevant changes for past releases in reverse chr
 ** Improve handling of unexpectedly reported vehicle positions.
    When a vehicle reports an unexpected position while processing a transport order, that position is now allocated (if possible) to prevent other vehicles from being sent to it.
    As before, resolving such a situation still requires the vehicle to be rerouted forcibly.
+** Avoid redundantly setting the a vehicle's position when it is already booked at that position.
 ** Update web API v8 specification and implementation to version 8.1.0:
 *** Extend the endpoints concerned with plant models to support background images in plant models.
 *** Remove superfluous property `sessionId` from the response body of the `POST /v8/login` and `GET /v8/session` endpoints.
